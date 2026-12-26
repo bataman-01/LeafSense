@@ -1,0 +1,13 @@
+plantenv_fixed/
+dataset/
+/test/
+/valid/
+/this/
+/model/
+uploadimages/
+static/uploads/
+__pycache__/
+*.keras
+!final_plant_disease_model001.keras
+final trained.ipynb
+model_summary.py

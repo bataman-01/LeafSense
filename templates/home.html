@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeafSense</title>
+<link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<main>
+  <header>
+    <h1>LeafSense</h1>
+    <p>Photograph one leaf to check it for disease. Covers 14 crops, including apple, corn, grape, potato and tomato.</p>
+  </header>
+
+  <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" id="form">
+    <label class="drop" id="drop">
+      <input type="file" name="img" id="file" accept=".jpg,.jpeg,.png,.webp,.bmp" required>
+      <img id="preview" alt="Selected leaf" {% if image_url %}src="{{ image_url }}"{% else %}hidden{% endif %}>
+      <span id="hint">{% if image_url %}Choose another photo{% else %}Drop a leaf photo here, or click to choose{% endif %}</span>
+    </label>
+    <button id="go">Check leaf</button>
+  </form>
+
+  {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+
+  {% if top %}
+  <section class="result {{ 'ok' if healthy else 'sick' }}">
+    {% if unsure %}<p class="notice">Low confidence. Treat this as a guess and retake the photo in daylight on a plain background.</p>{% endif %}
+    <h2>{{ top[0].plant }}: {{ top[0].condition }}</h2>
+    <h3>Cause</h3><p>{{ info.cause }}</p>
+    <h3>What to do</h3><p>{{ info.cure }}</p>
+    <h3>Model scores</h3>
+    {% for p in top %}
+    <div class="score"><span>{{ p.plant }}: {{ p.condition }}</span><span>{{ p.score }}%</span>
+      <meter min="0" max="100" value="{{ p.score }}"></meter></div>
+    {% endfor %}
+  </section>
+  {% endif %}
+</main>
+<script>
+const file = document.getElementById('file'), drop = document.getElementById('drop'),
+      preview = document.getElementById('preview'), hint = document.getElementById('hint'),
+      go = document.getElementById('go');
+file.addEventListener('change', () => {
+  if (!file.files[0]) return;
+  preview.src = URL.createObjectURL(file.files[0]);
+  preview.hidden = false;
+  hint.textContent = file.files[0].name;
+});
+['dragenter','dragover'].forEach(e => drop.addEventListener(e, () => drop.classList.add('over')));
+['dragleave','drop'].forEach(e => drop.addEventListener(e, () => drop.classList.remove('over')));
+document.getElementById('form').addEventListener('submit', () => { go.disabled = true; go.textContent = 'Checking…'; });
+window.addEventListener('pageshow', () => { go.disabled = false; go.textContent = 'Check leaf'; });
+</script>
+</body>
+</html>
